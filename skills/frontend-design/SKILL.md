@@ -21,7 +21,7 @@ Work like the design lead of a studio whose clients pay for a point of view. Gen
 2. **Existing design system?** Look for `@theme` blocks or `tailwind.config.*`, `theme.ts`, `tokens.json`, `design-system/`, a component library (shadcn, MUI, Chakra, Radix themes).
    - **Yes** → read it and build inside it. Do not invent a new palette or type system. Add tokens only for real gaps. Skip to **Build**, then run **Look at What You Built** and the **Quality Floor**.
 3. **Modifying existing UI** (a button, a form field, a layout fix) → match the surrounding design. Skip the design plan. Still run **Look at What You Built** for anything visible.
-4. **New UI or redesign** → follow the full **Design Process**.
+4. **New UI or redesign** → follow the full **Design Process**. A redesign also follows the **Redesign Contract** below.
 
 ## Design Process (new UI or redesign)
 
@@ -100,6 +100,28 @@ These are not wrong in themselves — they are what models produce *regardless o
 
 Structural devices (borders, numbering, labels, dividers) should encode information about the content, not decorate it.
 
+## Honest Content
+
+- Never invent practical facts the brief doesn't give: opening hours, prices, availability, addresses, phone numbers, email addresses, URLs, metrics, testimonials, customer names or logos.
+- Never point a link or email at a guessed destination (a GitHub org, a domain) — it may belong to someone else. Leave it out and list it in the report.
+- A form without a backend never fakes success: no simulated "booked" or "sent" state. Mark it as not connected.
+- Example content standing in for something real (sample output, a sample record) is labelled as an example on the page.
+- **Missing facts**: prefer leaving out the element or section that needs them. Show a visible placeholder only when the page cannot do its job without the fact (e.g. the address of a walk-in shop). List every missing fact in the final report.
+
+## Imagery
+
+What fills the visuals: the user's own images first, then screenshots of the real product, then licensed photographs with a credit line (only if you can actually obtain them); otherwise drawn graphics and typography.
+
+- Drawn graphics (SVG/CSS) are welcome when they carry meaning from the subject — a diagram, an annotation, a motif that encodes something real. They are often the best Signature.
+- Never present made-up product UI or output as the real product (a fabricated dashboard, terminal session or screenshot). When you show the product working without real material, label it as illustrative on the page.
+
+## Redesign Contract
+
+1. **State the depth**: *full* (system and composition change; content and behavior kept), *restyle* ("keep the layout": tokens, type, color, surfaces change; structure stays), or *polish* ("keep our look": spacing, alignment, states, detail only). Depths don't blend; ask if the request is ambiguous.
+2. **Inventory before editing**: every link (href), form and field (name), event handler and script, route, `id`, test hook (`data-testid`), analytics call, and every factual claim in the copy.
+3. **Diff after building**: anything missing is a defect unless the user approved removing it. Report kept / changed / dropped counts.
+4. Never delete files, rename ids, fields or routes, or edit tests to make them pass without approval.
+
 ## Typography
 
 Typography carries most of the personality. Choose it before color.
@@ -161,7 +183,7 @@ Copy is design material; generic copy makes a distinctive design feel templated.
 
 Full rules and rationale: `quality-standards.md`. Read it for greenfield builds, forms, dashboards, or anything with backend data.
 
-- **Accessibility — WCAG 2.2 AA**: text contrast 4.5:1 (3:1 for large text); **3:1 for UI components, focus indicators and meaningful graphics**; visible `:focus-visible` styles not hidden by sticky headers; keyboard operable throughout; semantic HTML and one `h1` with no skipped levels; `aria-label` on icon-only controls; never color alone; skip link; targets ≥24×24px (aim for 44×44px on touch).
+- **Accessibility — WCAG 2.2 AA**: text contrast 4.5:1 (3:1 for large text); **3:1 for UI components, focus indicators and meaningful graphics**; visible `:focus-visible` styles not hidden by sticky headers; keyboard operable throughout; semantic HTML and one `h1` with no skipped levels; `aria-label` on icon-only controls; never color alone; skip link; targets ≥24×24px (aim for 44×44px on touch); anything that moves automatically for more than 5s can be paused; nothing flashes more than 3×/s; content stays visible without JavaScript (scope reveal-on-scroll `opacity: 0` under a `.js` class).
 - **Responsive**: mobile-first; no horizontal scroll at 375px; ≥16px body text on mobile; viewport meta never disables zoom; `min-h-dvh` instead of `100vh`.
 - **Performance**: explicit `width`/`height` or `aspect-ratio` on media; lazy-load below-fold images; WebP/AVIF with `srcset`; `font-display: swap`; preload only critical fonts; reserve space for async content (CLS < 0.1); virtualize long lists.
 - **Consistency**: one SVG icon set (Lucide, Phosphor, Heroicons, Tabler) — never emoji as icons; radius, elevation and z-index from token scales; one primary action per view.
@@ -189,6 +211,8 @@ Every data-dependent view handles all six states:
 - [ ] No horizontal scroll at 375px; reduced-motion respected
 - [ ] All six UI states exist for data-dependent views
 - [ ] Copy is real, specific and consistent — no lorem ipsum, no marketing filler
+- [ ] Nothing invented: no made-up practical facts, guessed links or fake form success; every missing fact is listed in the report
+- [ ] Redesigns: the inventory diff shows every link, field, handler, id and route kept (or removal approved)
 
 ## Framework & Version Awareness
 

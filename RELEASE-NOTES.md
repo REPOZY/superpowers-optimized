@@ -1,5 +1,23 @@
 # Superpowers Optimized Release Notes
 
+## v6.13.0 (2026-12-03)
+
+Agents stop running the whole test suite after small changes, and `frontend-design` gains rules for honest content, imagery and redesigns.
+
+### New Features
+
+**Scoped verification with a cross-module safety net.** `verification-before-completion` now defines the narrow command: the tests of the changed files plus the tests of the files that import them (with per-runner commands for Jest, Vitest, Nx/Turborepo, pytest, Go, Cargo and .NET), plus a whole-repo typecheck/build. A contract check on the diff runs the full suite at once when an existing name used across modules changed. For code linked by a string rather than an import (event names, DI tokens, tables, cache keys, flags), a literal-key search adds those tests without escalating, and a change to a wiring file runs the integration tests.
+
+**Reuse a green run; bisect a red one.** A full green run still counts when nothing has changed since (`git diff` and `git status` both empty), so `finishing-a-development-branch` no longer repeats it, and skips the post-merge re-run when the merge brings in no new base commits. When the final run fails, `git bisect run` on the one failing test finds the task that broke it.
+
+**`frontend-design`: honest content, imagery and redesigns.** No invented practical facts (hours, prices, contact details, metrics, testimonials, logos), guessed links or fake form success; missing facts are left out where possible and listed in the report. Drawn graphics are welcome when they carry meaning; made-up product UI presented as real is not. Redesigns state their depth (full, restyle or polish), inventory every link, field, handler, id and route first, and report what was kept, changed and dropped. The accessibility floor adds pausable motion over 5 seconds, no flashing over 3 times a second, and content visible without JavaScript.
+
+### Changes
+
+**One full-suite run per plan instead of one per task.** Plans written by `writing-plans` scope each task's commands to its own test file and put the full suite in the final task (and in tasks that change a shared contract, a dependency or build config). Implementers dispatched by `subagent-driven-development` run the scoped check and report what they did not run; the reviewer flags missing users' tests. Wave checks in `subagent-driven-development` and `dispatching-parallel-agents` run the full suite only for contract, dependency or config changes, and on the last wave.
+
+**`refactoring` baselines on the surface it changes.** Phase 1 identifies the refactoring surface first and runs its affected tests as the baseline; the single full run stays at completion.
+
 ## v6.12.0 (2026-11-26)
 
 `frontend-design` reworked to produce distinctive, current-looking UIs instead of the category average, and to check its own output visually.

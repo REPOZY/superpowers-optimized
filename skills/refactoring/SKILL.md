@@ -23,9 +23,9 @@ Refactoring feels safe — "I'm just moving things around." That's exactly why i
 
 Before touching any structure, lock the current behavior with tests.
 
-1. **Run the existing test suite.** Detect the project's test runner (check `package.json` scripts, `Makefile`, `pytest.ini`, `Cargo.toml`, etc.) and run it. Every test must pass. If tests fail before you start, you're debugging, not refactoring — switch to `systematic-debugging`.
+1. **Identify the refactoring surface** — which functions, modules, or files will be structurally changed.
 
-2. **Identify the refactoring surface** — which functions, modules, or files will be structurally changed.
+2. **Run the tests that cover that surface.** Detect the project's test runner (check `package.json` scripts, `Makefile`, `pytest.ini`, `Cargo.toml`, etc.) and run the affected tests for the surface: the tests of those files plus the tests of the files that import them, plus the whole-repo typecheck/build — see *Finding the narrow command* in `verification-before-completion`. Every test must pass. If they fail before you start, you're debugging, not refactoring — switch to `systematic-debugging`. The full suite runs once, in Phase 4; a pre-existing failure it finds outside this surface is not yours — confirm that by running that test on the commit you started from, then report it.
 
 3. **Audit test coverage on that surface.** For each function/module in scope:
    - Is there a test that exercises its public API or observable behavior?

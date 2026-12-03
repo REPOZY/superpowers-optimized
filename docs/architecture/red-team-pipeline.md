@@ -28,9 +28,10 @@ requesting-code-review (skill)
                │     test    │
                │  2. Fix the │
                │     code    │
-               │  3. Run     │
-               │     full    │
-               │     suite   │
+               │  3. Re-     │
+               │     check   │
+               │     touched │
+               │     files   │
                └──────┬──────┘
                       │
                       ▼
@@ -69,9 +70,9 @@ Runs only when the Breakage Report contains Critical or High findings. Processes
 
 1. **Write a failing test.** Flesh out the red team's test skeleton into a real test. Run it — it must fail. If it passes, the finding was a false positive; skip and note it.
 2. **Fix the code.** Minimum change to pass the test. No surrounding refactors.
-3. **Run the full test suite.** Confirm no regressions before moving to the next finding.
+3. **Re-check the touched files.** Look for new issues the fix introduced and findings it resolved as a side effect, then re-prioritize the rest. No test-suite run per finding.
 
-**After all findings are processed:** one final full-suite run, then a triage report summarizing real findings vs false positives.
+**After all findings are processed:** one regression run scoped per `verification-before-completion` (one module: its tests plus its dependents; across modules or a shared contract: the full suite), then a triage report summarizing real findings vs false positives.
 
 **Skip conditions:**
 - Zero Critical/High findings → skip entirely

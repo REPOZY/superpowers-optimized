@@ -15,9 +15,17 @@ Close development work with explicit integration choice.
 
 ## Step 1: Verify
 
-Run full project verification before offering options.
+Run full project verification before offering options — unless a full green run already covers the current state (see *Reusing a full run* in `verification-before-completion`). Then cite that run, with its command, commit and result, instead of repeating it.
 
-If verification fails, stop and return to implementation.
+If verification fails, stop and return to implementation. If the branch holds one commit per task and the output does not show which task broke it, let git find the commit rather than reading every diff:
+
+```bash
+git bisect start HEAD <base-branch>
+git bisect run <command running only the failing test>
+git bisect reset
+```
+
+This takes about log₂(N) runs of one test for N commits. It needs a clean working tree. If the failing test was added on this branch, wrap the command in a script that exits 125 (skip) at commits where the test file does not exist yet; otherwise those commits count as bad.
 
 ## Step 2: Identify Base Branch
 
@@ -35,8 +43,9 @@ Detect merge base (`main`/`master` or repo default) and confirm if unclear.
 ### Option 1
 - Checkout base
 - Pull latest
+- Before merging, check `git merge-base --is-ancestor <base-branch> <feature-branch>`. If it succeeds, the merge brings in no base commits: the merged tree is the one Step 1 verified, so skip the re-run and say so. If it fails, base moved on.
 - Merge feature branch
-- Re-run verification
+- Re-run full verification only if base moved on
 - Delete merged branch
 - Remove worktree
 

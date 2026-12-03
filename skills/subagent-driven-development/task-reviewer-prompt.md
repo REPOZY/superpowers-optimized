@@ -89,6 +89,14 @@ Agent tool (general-purpose):
     - Correctness, and regression risk in surrounding code
     - Error handling and edge cases
     - Tests verify real behavior, not mock behavior; failure paths covered
+    - Test scope: did the diff change an existing name other code uses
+      (exported signature or type, return shape, schema, config key, env var,
+      CLI flag, HTTP route) whose users' tests are missing from what the report
+      says ran? Search for the users yourself. Missing users' tests are
+      Important — the implementer ran a narrower check than the change needed.
+      Do the same for keys reached without an import (event names and
+      payloads, DI tokens, tables and columns, cache keys, flags, file paths):
+      search the repo for the literal key, not the import graph.
     - Separation of concerns; DRY without premature abstraction
     - Security concerns in anything touching auth, input, secrets, or data access
 
@@ -107,7 +115,7 @@ Agent tool (general-purpose):
 
     - Do not re-run tests the implementer already ran on the same code — its
       report carries the evidence. Run a test only to check something the
-      report does not answer.
+      report does not answer. Do not run the project's full suite.
     - Do not soften a finding because the implementer explained why they did it.
       A rationale is not a fix.
     - Do not pre-rate severity to be agreeable. Grade by effect.

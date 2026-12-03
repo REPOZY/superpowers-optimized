@@ -66,7 +66,9 @@ This structure informs the task decomposition. Each task should produce self-con
 - Keep tasks independent when possible.
 - Keep each step to one action with a checkable result.
 - Use exact file paths.
-- Include exact verification commands and expected outcomes.
+- Include exact verification commands and expected outcomes, scoped to the task. The red and green steps run that task's own test file only — never the whole-repo test command. The executor runs your commands exactly as written, so an unscoped `npm test` here becomes a full-suite run on every task.
+- The full suite appears in the plan's **final task**, and additionally in any task that changes an existing shared contract (a name other code already uses — see its Interfaces block), a dependency, or build/CI config. A task whose `Produces` block *modifies an existing* name, rather than adding a new one, also gets a step running the tests of that name's current users.
+- A task that touches a wiring file (DI/module registration, event-handler registry, migrations, app startup or middleware order, default config) gets a step running the project's integration/e2e tests, if it keeps them separate. It does not get the full suite for this reason alone.
 - Use TDD ordering when code behavior changes.
 - For ambiguous features, ask clarifying questions before finalizing the plan rather than guessing.
 
@@ -98,7 +100,7 @@ This structure informs the task decomposition. Each task should produce self-con
 
 - [ ] **Step 2: Run test to verify it fails**
 
-Run: `<command>`
+Run: `<command running only this task's test file>`
 Expected: FAIL with "<expected failure reason>"
 
 - [ ] **Step 3: Implement `<exact signature>` in `<path>`**
@@ -107,7 +109,7 @@ Expected: FAIL with "<expected failure reason>"
 
 - [ ] **Step 4: Run test to verify it passes**
 
-Run: `<command>`
+Run: `<command running only this task's test file>`
 Expected: PASS
 
 - [ ] **Step 5: Commit**
@@ -125,7 +127,7 @@ A step is done when the implementer can write exactly one reasonable thing from 
 - **A test step:** the test's name and its assertions, as code, with the spec's exact values in them.
 - **A code step:** the exact signature (name, parameters, return type), the file it lives in, and the specific values the spec pins. The implementer writes the body. A body appears only for an algorithm the signature and tests do not determine.
 - **A content step** (config, data, prose — including skill, doc, and manifest files): the exact text to write, or the exact before/after of the edit. There is no signature to derive it from, so the text itself is the decision.
-- **A verification step:** the command to run and the output that means it passed.
+- **A verification step:** the command to run and the output that means it passed. The command is scoped to the task (see Task Rules); the whole-repo suite belongs to the final task and to contract, dependency and build-config tasks.
 - **A reference to another task:** that task's Interfaces block says what to use; the plan does not repeat that task's code. Never write "similar to Task N" or "same pattern as Task N" — the implementer sees only its own task brief, so a pointer to another task points at nothing. If two tasks share a pattern, state it in each.
 
 A plan is the set of decisions the implementer cannot make alone. A plan longer than the code it describes has written the code instead: that code was never run, and an implementer told to follow the plan will copy its bugs faithfully.

@@ -18,7 +18,7 @@ The biggest change from earlier versions: **the AI must look at what it built.**
 - Your brief's own words win: brand guidelines, Figma files, named fonts or colors, or a requested style are implemented exactly.
 - **Existing design system** (Tailwind `@theme`/config, tokens, shadcn/MUI/Chakra…) → the AI builds inside it and does not invent a new look.
 - **Small change to existing UI** → it matches the surrounding design and skips the design plan, but still checks the result visually.
-- **New UI or a redesign** → the full design process below.
+- **New UI or a redesign** → the full design process below. A redesign also follows the **redesign contract**: the AI states the depth (full, restyle or polish), lists every link, form field, handler, id, test hook and analytics call before editing, and checks afterwards that all of them survived. Anything dropped is a defect unless you approved it.
 
 ### 2. Design process (new UI)
 
@@ -43,6 +43,8 @@ The biggest change from earlier versions: **the AI must look at what it built.**
 ### 3. Design guidance
 
 - **Generic defaults to avoid** — a current list of palettes, layouts, typographic chrome, motion and copy that read as AI-generated. Allowed when your brief asks for them.
+- **Honest content** — the AI does not invent practical facts your brief doesn't give (opening hours, prices, availability, addresses, contact details, URLs, metrics, testimonials), never links to a guessed destination such as a GitHub org or domain, and never fakes a form's success when no backend exists. Example content is labelled as an example. Missing facts are left out where possible (a visible placeholder only when the page can't work without the fact) and listed in the final report.
+- **Imagery** — your own images first, then screenshots of the real product, then licensed photos with credit; otherwise drawn graphics and typography. Drawn graphics are encouraged when they carry meaning from the subject; made-up product UI or output is never presented as the real thing.
 - **Typography** — faces chosen for the subject from free, loadable sources (Google Fonts, Fontshare, Fontsource); modular scales with `clamp()`; `text-wrap: balance`, tabular numerals, variable font axes, metric-matched fallbacks.
 - **Color** — palettes authored in OKLCH, neutrals tinted toward the brand hue, semantic tokens only, state colors via `color-mix()`; dark mode as a deliberate decision with `color-scheme` / `light-dark()` and no flash on load.
 - **Layout & motion** — deliberate alignment, hierarchy through size and space rather than containers, one orchestrated motion moment instead of effects everywhere.
@@ -53,7 +55,7 @@ The biggest change from earlier versions: **the AI must look at what it built.**
 
 Summarized in the skill, detailed in `skills/frontend-design/quality-standards.md`:
 
-1. **Accessibility (WCAG 2.2 AA)** — text and non-text contrast, visible and unobscured focus, keyboard operation, target size, drag alternatives, accessible authentication, semantic HTML, reduced motion
+1. **Accessibility (WCAG 2.2 AA)** — text and non-text contrast, visible and unobscured focus, keyboard operation, target size, drag alternatives, accessible authentication, semantic HTML, reduced motion, pausable auto-moving content, no flashing, content visible without JavaScript
 2. **Touch & interaction** — target spacing, tap feedback, no hover-only actions, safe areas
 3. **Performance** — Core Web Vitals targets (LCP ≤ 2.5s, INP ≤ 200ms, CLS ≤ 0.1), images, fonts, code splitting, virtualization
 4. **Style consistency** — one icon set, token scales, one primary action per view
@@ -78,6 +80,7 @@ When you prompt "build me a project management tool" or "redesign my landing pag
 3. Build with real content, a single signature element and the quality floor in place
 4. Render and screenshot the result, critique it, and fix what it finds
 5. Run the pre-delivery checklist before calling it done
+6. List every fact it needed but didn't have, so you can supply it, and for a redesign, report what was kept, changed and dropped
 
 ## Activation
 

@@ -92,7 +92,7 @@ When tasks are independent and touch disjoint files, dispatch them as a wave —
 1. Build a wave of independent tasks.
 2. Dispatch all implementers in a **single message** with multiple parallel Agent tool calls. Do not stagger across multiple messages.
 3. Review each task with the same single-reviewer gate (both verdicts required).
-4. Run integration verification after the wave completes.
+4. Run integration verification after the wave completes: the affected tests for every file the wave changed (the changed files plus the files that import them), plus the whole-repo typecheck/build — see *Finding the narrow command* in `verification-before-completion`. Run the full suite only when the wave changed an existing shared contract, a dependency, or build/CI config, or when it is the last wave. Report it as unrun otherwise.
 5. Update all completed task checkboxes in plan.md (`- [ ]` → `- [x]`) and sync state.md if present.
 6. Proceed to the next wave.
 

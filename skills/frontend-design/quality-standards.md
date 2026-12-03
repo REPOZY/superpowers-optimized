@@ -22,6 +22,8 @@ Priority order when time is short: Accessibility → Touch & Interaction → Lay
 - Target size ≥ 24×24 CSS px (WCAG 2.5.8 minimum); 44×44px recommended for primary touch targets
 - Any drag interaction (reorder, slider, map pan) has a single-pointer alternative (WCAG 2.5.7)
 - Skip-to-content link as the first focusable element
+- Anything that moves, scrolls or auto-updates for more than 5s (carousels, loops, tickers, background video) has a visible pause/stop control (WCAG 2.2.2)
+- Nothing flashes more than three times per second (WCAG 2.3.1)
 
 **Understanding**
 - Help mechanisms (contact, chat, FAQ link) appear in the same relative place on every page (WCAG 3.2.6)
@@ -33,6 +35,7 @@ Priority order when time is short: Accessibility → Touch & Interaction → Lay
 - One `h1` per page; sequential heading levels, no skips
 - `aria-label` on icon-only buttons and links; `aria-live="polite"` for toasts and async status
 - `@media (prefers-reduced-motion: reduce)` guard on every non-essential animation and transition
+- Content is visible with JavaScript off or failed: reveal-on-scroll start states (`opacity: 0`) are scoped under a class the script adds (e.g. `.js`)
 - Prefer native `<dialog>`, `popover`, `<details>` and form controls; when building custom widgets, follow the WAI-ARIA Authoring Practices pattern (or use Radix / React Aria / Ark UI)
 
 ## 2. Touch & Interaction (CRITICAL)
@@ -112,6 +115,7 @@ Decide first whether it belongs. Content-heavy, trust-sensitive and general-audi
 - All animation interruptible by user input
 - At most one or two things moving at once in a view
 - `prefers-reduced-motion: reduce` → remove motion or replace it with an opacity change
+- Background/hero video: `muted`, `playsinline`, a `poster`, roughly ≤2MB per 10s; under reduced motion show the poster only
 
 ## 9. Forms & Feedback (MEDIUM)
 

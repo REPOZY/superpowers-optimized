@@ -28,16 +28,17 @@ change** — a five-minute suite run after a one-line edit is not rigor, it is a
 
 | Change | Verify with |
 |---|---|
-| Comment, docstring, one-line edit | that file's tests; nothing else |
-| One module, component, or panel | its suite, plus a typecheck if types moved |
-| Several modules inside one subsystem | the suites for those modules |
+| Comment, docstring, one-line edit | that file's tests, after the contract check below |
+| One module, component, or panel | its affected tests, plus the whole-repo typecheck/build |
+| Several modules inside one subsystem | the affected tests for those modules, plus the whole-repo typecheck/build |
 | A shared type, a public contract, a cross-cutting rule, or two subsystems together | the full suite / matrix |
 | Dependency, build config, or CI change | the full suite / matrix |
 
 Rules:
 
 - **Widen on evidence, not pre-emptively.** Run the narrow command first. Widen when something
-  connected actually breaks — not because it might.
+  connected actually breaks — not because it might. A contract change found by the contract check
+  below is evidence.
 - **Never imply an unrun suite is green.** Report it as unrun. "Radar suite passes; full core
   suite not run" is honest. "Tests pass" is not.
 - **The bottom two rows are not negotiable.** Shared contracts and dependency changes have
@@ -47,6 +48,66 @@ Rules:
 
 Scoping the command is not a licence to skip the gate. The narrow command still has to run, and
 its real output still has to be read.
+
+### Finding the narrow command
+
+"Narrow" means the tests that could see this change: the tests of the changed files **plus the
+tests of the files that use them**. A break in a file that uses what you changed is the failure a
+targeted run misses most often, so the narrow command always reaches one step past the diff.
+
+1. **Affected tests.** Prefer a runner that follows imports for you:
+
+   | Runner | Command |
+   |---|---|
+   | Jest | `npx jest --findRelatedTests <changed files>` — follows imports to every test that depends on them |
+   | Vitest | `npx vitest related <changed files> --run` |
+   | Nx / Turborepo | `nx affected -t test` / `turbo run test --filter=...[<base>]` |
+   | pytest | `pytest <test paths>` or `pytest -k <expr>` |
+   | pytest + pytest-testmon, only if the project already uses it | `pytest --testmon` — picks tests by the code each one actually ran, so it also finds tests linked only through DI or events. Do not add it for one task: that is a dependency change |
+   | Go | `go test ./path/to/pkg/... ./path/to/dependent/...` |
+   | Cargo | `cargo test -p <crate>` |
+   | .NET | `dotnet test --filter <expr>` |
+
+   For runners without an import graph (pytest, Go, Cargo, .NET, RSpec…), search for the files that
+   import each changed module — its import path or module name, including dotted Python imports —
+   and add their tests to the command. Do not use `context-snapshot.json`'s `blast_radius` for this:
+   it is computed at session start, covers only earlier commits, and goes stale at the first commit.
+
+2. **Whole-repo static check.** If the project has a typecheck or compile step, run it on the whole
+   repo, not just the changed files: `tsc --noEmit`, `mypy` / `pyright`, `cargo check`,
+   `go build ./... && go vet ./...`, `dotnet build`. It costs seconds to a minute and catches the
+   commonest cross-module break — a renamed or removed export, a changed signature. In an untyped
+   codebase this step does not exist, and step 1 carries the weight alone.
+
+3. **Contract check on your own diff.** Did the diff change something *existing* that other code
+   uses — an exported signature or type, a return shape, a schema, a config key, an environment
+   variable, a CLI flag, an HTTP route? If yes, search for its users and run their tests. If those
+   users span more than one module, that is the shared-contract row above: run the full suite
+   **now**, not at the end. A newly added name that nothing uses yet is not a contract change.
+
+4. **Coupling that imports don't show.** Some code reaches other code through a string or shared
+   data, not an import: event and message names and their payloads, DI tokens and registrations,
+   database tables and columns, cache keys, feature flags, file paths other code reads, template
+   and translation keys. If the diff changed one of these — or changed what it writes there under
+   the same name (different values in a column, a different payload, a new config default) —
+   search the whole repo for the literal key, including config, fixtures and SQL, and add the
+   tests of the files it finds. This step adds tests to the narrow run; it never escalates to the
+   full suite. A key with too many unrelated hits (`status`, `id`) cannot be searched this way:
+   skip it and say so. Keys built at runtime (`` `user.${action}` ``) cannot be found by search at
+   all — the final full run covers them.
+
+5. **Wiring files.** If the diff touches where runtime coupling is set up — DI container or module
+   registration, event-handler registry, migrations, app startup or middleware order, default
+   config — run the project's integration or end-to-end tests when it keeps them separate from
+   unit tests. If it doesn't, add no extra run: report "wiring changed, integration covered only by
+   the final full run".
+
+### Reusing a full run
+
+A full green run at commit X still counts later when `git diff --stat X..HEAD` is empty and
+`git status --porcelain` is empty — same tree, same result. (An untracked new file counts as a
+change: a test runner may pick it up.) Cite that run (the commit and its result) instead of
+repeating it. Any change since X, committed or not, voids it.
 
 ## Applies To
 

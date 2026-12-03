@@ -35,7 +35,7 @@ If any condition fails, run sequentially.
 3. Dispatch all agents in a **single message** with multiple parallel Agent tool calls. Do not dispatch sequentially across multiple messages — staggered dispatch delays start times, burns cache TTL, and undermines the parallelism.
 4. Collect summaries and changed files.
 5. Resolve conflicts between summaries and changed files.
-6. Run integration verification: execute the full project test suite plus any cross-domain checks. Do not mark the wave complete until integration passes.
+6. Run integration verification: the affected tests for every file any agent changed (the changed files plus the files that import them), the whole-repo typecheck/build, and any cross-domain checks — see *Finding the narrow command* in `verification-before-completion`. Run the full project suite only when an agent changed an existing shared contract, a dependency, or build/CI config, or when this is the last wave of the job. Do not mark the wave complete until integration passes, and report any suite you did not run as unrun.
 
 ## Context Isolation
 
